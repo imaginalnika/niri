@@ -187,6 +187,8 @@ pub enum WorkspaceAddWindowTarget<'a, W: LayoutElement> {
     Auto,
     /// As a new column at this index.
     NewColumnAt(usize),
+    /// Into an existing column at this index.
+    IntoColumn(usize),
     /// Next to this existing window.
     NextTo(&'a W::Id),
 }
@@ -639,6 +641,15 @@ impl<W: LayoutElement> Workspace<W> {
                 let activate = activate.map_smart(|| false);
                 self.scrolling
                     .add_tile(Some(col_idx), tile, activate, width, is_full_width, None);
+
+                if activate {
+                    self.floating_is_active = FloatingActive::No;
+                }
+            }
+            WorkspaceAddWindowTarget::IntoColumn(col_idx) => {
+                let activate = activate.map_smart(|| false);
+                self.scrolling
+                    .add_tile_to_column(col_idx, None, tile, activate);
 
                 if activate {
                     self.floating_is_active = FloatingActive::No;
@@ -1915,6 +1926,14 @@ impl<W: LayoutElement> Workspace<W> {
 
     pub fn floating_is_active(&self) -> bool {
         self.floating_is_active.get()
+    }
+
+    pub fn active_column_idx(&self) -> Option<usize> {
+        if self.floating_is_active.get() || self.scrolling.columns().is_empty() {
+            None
+        } else {
+            Some(self.scrolling.active_column_idx())
+        }
     }
 
     pub fn floating_logical_to_size_frac(

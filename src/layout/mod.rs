@@ -473,6 +473,8 @@ pub enum AddWindowTarget<'a, W: LayoutElement> {
     Output(&'a Output),
     /// On this workspace.
     Workspace(WorkspaceId),
+    /// On this workspace, in a specific column.
+    WorkspaceColumn(WorkspaceId, usize),
     /// Next to this existing window.
     NextTo(&'a W::Id),
 }
@@ -919,6 +921,20 @@ impl<W: LayoutElement> Layout<W> {
                             MonitorAddWindowTarget::Workspace {
                                 id: ws_id,
                                 column_idx: None,
+                            },
+                        )
+                    }
+                    AddWindowTarget::WorkspaceColumn(ws_id, col_idx) => {
+                        let mon_idx = monitors
+                            .iter()
+                            .position(|mon| mon.workspaces.iter().any(|ws| ws.id() == ws_id))
+                            .unwrap();
+
+                        (
+                            mon_idx,
+                            MonitorAddWindowTarget::Workspace {
+                                id: ws_id,
+                                column_idx: Some(col_idx),
                             },
                         )
                     }

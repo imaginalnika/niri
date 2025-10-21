@@ -600,6 +600,32 @@ impl State {
                 let (token, _) = self.niri.activation_state.create_external_token(None);
                 spawn_sh(command, Some(token.clone()));
             }
+            Action::SpawnInColumn(command) => {
+                // Get the active workspace and column index
+                if let Some((ws, col_idx)) = self.niri.layout.active_workspace()
+                    .and_then(|ws| {
+                        let col_idx = ws.active_column_idx()?;
+                        Some((ws.id(), col_idx))
+                    })
+                {
+                    self.niri.spawn_into_column = Some((ws, col_idx));
+                }
+                let (token, _) = self.niri.activation_state.create_external_token(None);
+                spawn(command, Some(token.clone()));
+            }
+            Action::SpawnShInColumn(command) => {
+                // Get the active workspace and column index
+                if let Some((ws, col_idx)) = self.niri.layout.active_workspace()
+                    .and_then(|ws| {
+                        let col_idx = ws.active_column_idx()?;
+                        Some((ws.id(), col_idx))
+                    })
+                {
+                    self.niri.spawn_into_column = Some((ws, col_idx));
+                }
+                let (token, _) = self.niri.activation_state.create_external_token(None);
+                spawn_sh(command, Some(token.clone()));
+            }
             Action::DoScreenTransition(delay_ms) => {
                 self.backend.with_primary_renderer(|renderer| {
                     self.niri.do_screen_transition(renderer, delay_ms);

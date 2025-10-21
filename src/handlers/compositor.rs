@@ -201,6 +201,9 @@ impl CompositorHandler for State {
                     let target = if let Some(p) = &parent {
                         // Open dialogs next to their parent window.
                         AddWindowTarget::NextTo(p)
+                    } else if let Some((ws_id, col_idx)) = self.niri.spawn_into_column.take() {
+                        // Spawn into the specified column
+                        AddWindowTarget::WorkspaceColumn(ws_id, col_idx)
                     } else if let Some(id) = workspace_id {
                         AddWindowTarget::Workspace(id)
                     } else if let Some(output) = &output {

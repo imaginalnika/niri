@@ -221,6 +221,10 @@ pub struct Niri {
     // however it may have none (when there are no outputs connected) or multiple (when mirroring).
     pub layout: Layout<Mapped>,
 
+    /// Tracks whether the next spawned window should be added to the active column.
+    /// When set, contains (workspace_id, column_idx) of the target column.
+    pub spawn_into_column: Option<(WorkspaceId, usize)>,
+
     // This space does not actually contain any windows, but all outputs are mapped into it
     // according to their global position.
     pub global_space: Space<Window>,
@@ -2586,6 +2590,7 @@ impl Niri {
             clock: animation_clock,
 
             layout,
+            spawn_into_column: None,
             global_space: Space::default(),
             sorted_outputs: Vec::default(),
             output_state: HashMap::new(),

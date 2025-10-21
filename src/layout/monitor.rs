@@ -491,7 +491,7 @@ impl<W: LayoutElement> Monitor<W> {
             MonitorAddWindowTarget::Workspace { id, column_idx } => {
                 let idx = self.workspaces.iter().position(|ws| ws.id() == id).unwrap();
                 let target = if let Some(column_idx) = column_idx {
-                    WorkspaceAddWindowTarget::NewColumnAt(column_idx)
+                    WorkspaceAddWindowTarget::IntoColumn(column_idx)
                 } else {
                     WorkspaceAddWindowTarget::Auto
                 };
